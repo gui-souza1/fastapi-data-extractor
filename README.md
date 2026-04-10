@@ -1,0 +1,48 @@
+### As ferramentas de desenvolvimetno escolhidas são:
+
+**taskipy**: ferramenta usada para criação de comandos. Como executar a aplicação, rodar os testes, etc.
+**pytest**: ferramenta para escrever e executar testes
+**ruff**: Uma ferramenta que tem duas funções no nosso código:
+    Um analisador estático de código (um linter), para dizer se não estamos infringindo alguma boa prática de programação;
+    Um formatador de código. Para seguirmos um estilo único de código. Vamos nos basear na PEP-8.
+OBS:Para instalar essas ferramentas que usaremos em desenvolvimento, podemos usar um grupo (--group dev) do poetry focado nelas, para não serem instaladas quando nossa aplicação estiver em produção:
+
+`poetry add --group dev pytest pytest-cov taskipy ruff`
+
+### Adicionar ao pyproject.toml:
+[tool.ruff]
+line-length = 79
+extend-exclude = ['migrations']
+
+**Linter**
+![Minha imagem](linter_ruff.png)
+[tool.ruff.lint]
+preview = true
+select = ['I', 'F', 'E', 'W', 'PL', 'PT']
+
+[tool.ruff.format]
+preview = true
+quote-style = 'single'
+
+[tool.pytest.ini_options]
+pythonpath = "."
+addopts = '-p no:warnings'
+
+**taskipy**
+OBS: `pre_task_x`, `task_x`, `post_task_x`
+![Minha imagem](taskipy.png)
+[tool.taskipy.tasks]
+lint = 'ruff check'
+pre_format = 'ruff check --fix'
+format = 'ruff format'
+run = 'fastapi dev app.py'
+pre_test_v = 'task lint'
+test_v = 'pytest --cov=fastapi_data_extractor -v'
+test_vv = 'pytest -s -x --cov=src\fastapi_data_extractor/ -vv'
+coverage = 'coverage html'
+
+### Subir repo para github
+pipx run ignr -p python > .gitignore
+
+
+
