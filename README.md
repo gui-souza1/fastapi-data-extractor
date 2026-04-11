@@ -43,6 +43,14 @@ coverage = 'coverage html'
 
 ### Subir repo para github
 pipx run ignr -p python > .gitignore
-
+git init .
+gh auth
+gh repo create
+git add., git commit
+git branch -m master main
+git push --set-upstream origin main 
+**->** analogia a um rio: 
+- upstream(**m**ontante) = direção até a nascente (**m**ain, fonte dos dados)
+- downstream(jusante) = direção até a foz (para onde o dado vai ser usado)
 
 
