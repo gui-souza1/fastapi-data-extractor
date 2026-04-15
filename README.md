@@ -1,3 +1,6 @@
+
+# poetry config virtualenvs.in-project true
+
 ### As ferramentas de desenvolvimetno escolhidas são:
 
 **taskipy**: ferramenta usada para criação de comandos. Como executar a aplicação, rodar os testes, etc.
@@ -54,3 +57,24 @@ git push --set-upstream origin main
 - downstream(jusante) = direção até a foz (para onde o dado vai ser usado)
 
 
+## SQL Alchemy (toolkit)
+SUPORTA:
+- Programação Async e Sync
+- Anotações de tipos e forma dinâmica
+- Implementa DBAPI (api padrão para todos os bancos de dados)
+- Suporta CPython e Pypy (2 interpretadores mais usados em python)
+- Camada de ORM
+- Sistema de plugins e eventos
+
+**ferrramentas de suporte:**
+aiolite: usar sqlite async
+psycopg-binary: mostrar diferença quando usamos driver postgres
+
+
+
+
+
+
+
+
+## Migrações e bancos de dados evolutivos (Alambic e SQLAlchemy)
