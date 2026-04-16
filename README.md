@@ -57,6 +57,23 @@ git push --set-upstream origin main
 - downstream(jusante) = direção até a foz (para onde o dado vai ser usado)
 
 
+sequenceDiagram
+    participant Cliente
+    participant Servidor
+
+    Cliente->>Servidor: Requisição HTTP (GET, POST, PUT, DELETE)
+    Note right of Servidor: Processa a requisição
+
+    Servidor-->>Cliente: Resposta HTTP (Código de Status)
+    Note left of Cliente: Processa a resposta
+
+    Cliente->>Servidor: Requisição HTTP com JSON (POST, PUT)
+    Note right of Servidor: Processa a requisição e o JSON
+
+    Servidor-->>Cliente: Resposta HTTP com JSON
+    Note left of Cliente: Processa a resposta e o JSON
+
+
 ## SQL Alchemy (toolkit)
 SUPORTA:
 - Programação Async e Sync
