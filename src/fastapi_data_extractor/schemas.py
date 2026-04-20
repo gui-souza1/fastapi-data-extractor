@@ -17,10 +17,9 @@ class UserPublicSchema(BaseModel):
     id: int
 
 
-class UserDBSchema(UserSchema):
-    # UserSchema +
+class UserDBSchema(UserSchema): # UserSchema + id
     id: int
 
 
 class UserList(BaseModel):
-    users: list[UserPublicSchema]
+    users: list[UserPublicSchema] # Composição: UserList HAS users

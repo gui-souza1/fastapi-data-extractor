@@ -9,7 +9,7 @@ from fastapi_data_extractor.schemas import (
     UserSchema,
 )
 
-app = FastAPI(title='Eu quero migrar de api Graphql')
+app = FastAPI(title='FastAPI Rest')
 
 database = []
 
@@ -38,10 +38,11 @@ def create_user(user: UserSchema):
 def read_users():
     return {'users': database}
 
+
 @app.put('/user/{user_id}', status_code=HTTPStatus.OK, response_model=UserPublicSchema)
 def update_users(user: UserSchema, user_id: int):
     if user_id < 1 or user_id > len(database):
-        raise HTTPException(status_code=HTTPStatus.NOT_FOUND, detail="Error: Not Found (404). id não se encontra na lista do database")
+        raise HTTPException(status_code=HTTPStatus.NOT_FOUND, detail='Error: Not Found (404)')
     user_with_id = UserDBSchema(**user.model_dump(), id=user_id)
     database[user_id - 1] = user_with_id
     return user_with_id
@@ -50,5 +51,5 @@ def update_users(user: UserSchema, user_id: int):
 @app.delete('/user/{user_id}', status_code=HTTPStatus.OK, response_model=UserPublicSchema)
 def delete_user(user_id: int):
     if user_id < 1 or user_id > len(database):
-        raise HTTPException(status_code=HTTPStatus.NOT_FOUND, detail="Error: Not Found (404). id não se encontra na lista do database")
+        raise HTTPException(status_code=HTTPStatus.NOT_FOUND, detail='Error: Not Found (404)')
     return database.pop(user_id - 1)
