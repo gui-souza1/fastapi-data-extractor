@@ -1,24 +1,68 @@
+# FastAPI - Fundamentos e Setup profissional
 
-# poetry config virtualenvs.in-project true
+> Projeto Prático de desenvolvimento em FastAPI.
 
-### As ferramentas de desenvolvimetno escolhidas são:
+- Todos os créditos desse projeto ao _Eduardo Mendes_ pelo conteúdo incrível do _"FastAPI do Zero"_ !!!
 
-**taskipy**: ferramenta usada para criação de comandos. Como executar a aplicação, rodar os testes, etc.
-**pytest**: ferramenta para escrever e executar testes
-**ruff**: Uma ferramenta que tem duas funções no nosso código:
-    Um analisador estático de código (um linter), para dizer se não estamos infringindo alguma boa prática de programação;
-    Um formatador de código. Para seguirmos um estilo único de código. Vamos nos basear na PEP-8.
-OBS:Para instalar essas ferramentas que usaremos em desenvolvimento, podemos usar um grupo (--group dev) do poetry focado nelas, para não serem instaladas quando nossa aplicação estiver em produção:
+- Projeto final com base nesse repositório feito em: 
 
-`poetry add --group dev pytest pytest-cov taskipy ruff`
+[Link oficial do conteúdo](https://fastapidozero.dunossauro.com/estavel/)
 
-### Adicionar ao pyproject.toml:
+[Link do Projeto Final]
+
+[![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-green.svg)](https://fastapi.tiangolo.com)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-red.svg)](https://www.sqlalchemy.org)
+[![Alembic](https://img.shields.io/badge/Alembic-migrations-orange.svg)](https://alembic.sqlalchemy.org)
+
+---
+## Resources:
+**a) toolkit desenvolvimento**
+- **poetry**: Gerenciador de dependências e ambientes virtuais Python. Possui por padrão os arquivos /poetry.lock e /pyproject.toml
+- **pytest**: Ferramenta para escrever e executar testes unitários.
+- **ruff**: Uma ferramenta que tem duas funções no nosso código:
+    1. Um analisador estático de código (um linter), para dizer se não estamos infringindo alguma boa prática de programação;
+    2. Um formatador de código. Para seguirmos um estilo único de código. Vamos nos basear na PEP-8.
+- **taskipy**: ferramenta usada para criar atalhos de comandos.
+
+!OBS: Para instalar essas ferramentas (exclusivas para desenvolvimento), vamos usar um grupo (--group dev) do poetry focado nelas, asssim elas não serão instaladas quando nossa aplicação estiver em produção.
+
+**b) bibliotecas e frameworks**
+- FastAPI
+- Pydantic
+- SQLAlchemy
+- Alembic
+
+## Local Setup
+- O Projeto foi definido para aceitar Python a partir da versão ´3.12.x´.
+- Caso não tenha poetry instalado em sua máquina, segue o passo a passo de intalação(linux/macos):
+```bash
+pip install pipx
+pipx install poetry
+pipx ensurepath
+exec bash # Se windows: pular esse comando, fechar e abrir o powershell
+
+poetry config virtualenvs.in-project true
+
+poetry config --list # Confira se deu certo a configuração
+```
+
+- Após clonar o repositório, e estar dentro da pasta do projeto:
+```bash
+poetry install # Confira se as dependências foram instaladas em /pyproject.py
+
+poetry env use 3.12 
+poetry env info # Confira detalhes do ambiente virtual
+poetry env list # Confirme se ele está ativado
+poetry config virtualenvs.in-project true
+```
+
+- Adicione ao pyproject.toml:
+```bash
 [tool.ruff]
 line-length = 79
 extend-exclude = ['migrations']
 
-**Linter**
-![Minha imagem](linter_ruff.png)
 [tool.ruff.lint]
 preview = true
 select = ['I', 'F', 'E', 'W', 'PL', 'PT']
@@ -31,9 +75,6 @@ quote-style = 'single'
 pythonpath = "."
 addopts = '-p no:warnings'
 
-**taskipy**
-OBS: `pre_task_x`, `task_x`, `post_task_x`
-![Minha imagem](taskipy.png)
 [tool.taskipy.tasks]
 lint = 'ruff check'
 pre_format = 'ruff check --fix'
@@ -43,55 +84,69 @@ pre_test_v = 'task lint'
 test_v = 'pytest --cov=fastapi_data_extractor -v'
 test_vv = 'pytest -s -x --cov=src\fastapi_data_extractor/ -vv'
 coverage = 'coverage html'
+```
 
-### Subir repo para github
-pipx run ignr -p python > .gitignore
-git init .
-gh auth
-gh repo create
-git add., git commit
-git branch -m master main
-git push --set-upstream origin main 
-**->** analogia a um rio: 
-- upstream(**m**ontante) = direção até a nascente (**m**ain, fonte dos dados)
-- downstream(jusante) = direção até a foz (para onde o dado vai ser usado)
+## Usage
+- Principais comandos:
+``` bash
+poetry run task format  # formatar o código, se o linter reclamar
+```
+``` bash
+poetry run task run  # executa aplicação FastAPI
+```
+``` bash
+poetry run task lint  # checar formatação
+```
 
+## Testing 
+_! Remember to be in **/tests directory**._
+- Executar módulos `test_...` :
 
-sequenceDiagram
-    participant Cliente
-    participant Servidor
+``` bash
+poetry run task test_v
+```
+``` bash
+poetry run task test_vv
+```
 
-    Cliente->>Servidor: Requisição HTTP (GET, POST, PUT, DELETE)
-    Note right of Servidor: Processa a requisição
+-> The output will look like:
+<details>
+<summary>All checks passed!</summary>
 
-    Servidor-->>Cliente: Resposta HTTP (Código de Status)
-    Note left of Cliente: Processa a resposta
+    ```bash
+    ===================================================== test session starts =====================================================
+    platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /home/guilherme/Documents/Projects/Python/fastapi-data-extractor/.venv/bin/python
+    cachedir: .pytest_cache
+    rootdir: /home/guilherme/Documents/Projects/Python/fastapi-data-extractor
+    configfile: pyproject.toml
+    plugins: anyio-4.13.0, cov-7.1.0
+    collected 6 items                                                                                                             
 
-    Cliente->>Servidor: Requisição HTTP com JSON (POST, PUT)
-    Note right of Servidor: Processa a requisição e o JSON
+    test_app.py::test_root_must_return_hello_world PASSED                                                                   [ 16%]
+    test_app.py::test_create_user PASSED                                                                                    [ 33%]
+    test_app.py::test_read_user PASSED                                                                                      [ 50%]
+    test_app.py::test_update_user PASSED                                                                                    [ 66%]
+    test_app.py::test_delete_user PASSED                                                                                    [ 83%]
+    test_db.py::test_create_user PASSED                                                                                     [100%]
 
-    Servidor-->>Cliente: Resposta HTTP com JSON
-    Note left of Cliente: Processa a resposta e o JSON
+    ======================================================= tests coverage ========================================================
+    _______________________________________ coverage: platform linux, python 3.12.3-final-0 _______________________________________
 
+    Name                                                                                                      Stmts   Miss  Cover
+    -----------------------------------------------------------------------------------------------------------------------------
+    /home/guilherme/Documents/Projects/Python/fastapi-data-extractor/src/fastapi_data_extractor/__init__.py       0      0   100%
+    /home/guilherme/Documents/Projects/Python/fastapi-data-extractor/src/fastapi_data_extractor/app.py           28      2    93%
+    /home/guilherme/Documents/Projects/Python/fastapi-data-extractor/src/fastapi_data_extractor/models.py        12      0   100%
+    /home/guilherme/Documents/Projects/Python/fastapi-data-extractor/src/fastapi_data_extractor/schemas.py       15      0   100%
+    /home/guilherme/Documents/Projects/Python/fastapi-data-extractor/src/fastapi_data_extractor/settings.py       5      5     0%
+    -----------------------------------------------------------------------------------------------------------------------------
+    TOTAL                                                                                                        60      7    88%
+    ====================================================== 6 passed in 0.63s ======================================================
+    ```
 
-## SQL Alchemy (toolkit)
-SUPORTA:
-- Programação Async e Sync
-- Anotações de tipos e forma dinâmica
-- Implementa DBAPI (api padrão para todos os bancos de dados)
-- Suporta CPython e Pypy (2 interpretadores mais usados em python)
-- Camada de ORM
-- Sistema de plugins e eventos
+</details>
 
-**ferrramentas de suporte:**
-aiolite: usar sqlite async
-psycopg-binary: mostrar diferença quando usamos driver postgres
-
-
-
-
-
-
-
-
-## Migrações e bancos de dados evolutivos (Alambic e SQLAlchemy)
+- Acesso à paginação de cobertura dos testes:
+``` bash
+poetry run task coverage
+```
