@@ -13,7 +13,7 @@ def test_root_must_return_hello_world(client):
 
     assert response.status_code == HTTPStatus.OK
     assert response.json() == {'message': 'Hello World!'}
-    
+
 
 # POST| /user
 def test_create_user(client):
@@ -51,13 +51,11 @@ def test_update_user(client):
     - A: Act/Agir: response (line 49)
     - A: Assert/Garantir: (lines [36,37])
     """
-    response = client.put(
-        '/user/1',
-        json={'username':'bob', 'email':'bob@gmail.com', 'password': '321'}
-    )
+    response = client.put('/user/1', json={'username': 'bob', 'email': 'bob@gmail.com', 'password': '321'})
 
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'username':'bob', 'email':'bob@gmail.com', 'id': 1}
+    assert response.json() == {'username': 'bob', 'email': 'bob@gmail.com', 'id': 1}
+
 
 # DELETE| /user/{user_id}
 def test_delete_user(client):
@@ -70,4 +68,4 @@ def test_delete_user(client):
 
     response = client.delete('/user/1')
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'username':'bob', 'email':'bob@gmail.com', 'id': 1}
+    assert response.json() == {'username': 'bob', 'email': 'bob@gmail.com', 'id': 1}
