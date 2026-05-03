@@ -1,23 +1,36 @@
 from contextlib import contextmanager
 from datetime import datetime
+from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
 from fastapi_data_extractor.app import app
-from fastapi_data_extractor.models import table_registry
+from fastapi_data_extractor.database import get_session
+from fastapi_data_extractor.models import User, table_registry
+
+load_dotenv(Path(__file__).resolve().parent.parent / 'src/fastapi_data_extractor/.env')
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(session):
+    def get_session_override():
+        return session
+
+    with TestClient(app) as client:
+        app.dependency_overrides[get_session] = get_session_override
+        yield client
+
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture
 def session():
-    engine = create_engine('sqlite:///:memory:')  # Cria conexão com o banco de dados
+    engine = create_engine('sqlite:///:memory:', connect_args={'check_same_thread': False}, poolclass=StaticPool)  # Cria conexão com o banco de dados
     table_registry.metadata.create_all(engine)  # Cria a tabela que queremos
 
     with Session(engine) as session:
@@ -42,3 +55,13 @@ def _mock_db_time(model, time=datetime(2026, 4, 16)):
 @pytest.fixture
 def mock_db_time():
     return _mock_db_time
+
+
+@pytest.fixture
+def user(session: Session):
+    user = User(username='teste', email='teste@gmail.com', password='123')
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    return user

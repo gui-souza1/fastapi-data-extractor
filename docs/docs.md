@@ -21,7 +21,7 @@ FASTAPI-DATA-EXTRACTOR/
 │       ├── app.py
 │       ├── models.py
 │       ├── schemas.py
-│       └── settings.py
+│       └── settings.py (faz a leitura das variáveis em .env)
 ├── tests/
 │   ├── conftest.py
 │   ├── test_app.py
@@ -35,7 +35,7 @@ FASTAPI-DATA-EXTRACTOR/
 ---
 
 ## Contexto/Motivações
-Projeto de desenvolvimento com FastAPI, entendendo estruturação, processos e frameworks que atuam em sinergia.
+Desenvolvimento com FastAPI, entendendo estruturação, processos e frameworks que atuam em sinergia. O projeto atua como uma camada intermediária entre o banco de dados e serviços externos, expondo operações através de uma API. Cada requisição é tratada como uma unidade transacional, garantindo que as interações com o banco sejam executadas de forma consistente e atômica. Dessa forma, o sistema centraliza o acesso aos dados, reduz o acoplamento entre serviços e assegura a integridade das operações realizadas.
 
 ## Limitações do Projeto
  - A princípio, antes da migração para Postgres, usamos SQLite como banco de dados.
@@ -95,3 +95,13 @@ Pasta onde vão estar versionados os nossos modelos de BD. Analogo aos "commits"
 - Criação tests/test_db.py (testes unitários para BD)
 
 > Resumo: Estruturar para migrações e práticas de Banco de Dados evolutivo
+
+### PR #3
+- Criação de constraint de cadastro:
+    - constraint `username` e `email` unique.
+- Corrige desalinhamento entre config, runtime e migrations: arquivo .env pega agora a url explicita do database.db pois ele está na raiz do projeto e a plicação roda em src/fastapi_data_extractor. E settings.py é refatorada implementando BASE_DIR para o .env ser resolvido relativo ao settings.py, não ao cwd.
+- checar se não existe multiplos bancos: `find . -name "*.db"`
+- feat(database.py): arquivo que utiliza yield ao inves de return para manter a seção aberta e a função é get_session() é passada como parametro usando Depends() ao invés de ser instanciada pois assim fica dinamico ao inves de estatico (evita acoplamento)
+- muda fixture client() em conftest.py para os testes serem feitos passando oficialmente pelo banco de dados
+- altera endpoints seguindo a novo lógica de conexão com o BD sqlite(consulta os dados relativos ao usuario no banco -> caso exista, retorna erro de conflito -> senão, realiza a transação)
+- remove schema UserDBSchema pois haviamos criado quando não tinhamos database.(O "BD" era a estrutura de dados de lista)

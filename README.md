@@ -4,9 +4,9 @@
 
 - Todos os créditos desse projeto ao _Eduardo Mendes_ pelo conteúdo incrível do _"FastAPI do Zero"_ !!!
 
-- Projeto final com base nesse repositório feito em: 
-
 [Link oficial do conteúdo](https://fastapidozero.dunossauro.com/estavel/)
+
+- Projeto final com base nesse repositório feito em: 
 
 [Link do Projeto Final]
 
