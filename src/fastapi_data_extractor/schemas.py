@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 
 class Message(BaseModel):
@@ -16,10 +16,7 @@ class UserPublicSchema(BaseModel):
     email: EmailStr
     id: int
 
-
-class UserDBSchema(UserSchema): # UserSchema + id
-    id: int
-
+    model_config = ConfigDict(from_attributes=True)
 
 class UserList(BaseModel):
     users: list[UserPublicSchema] # Composição: UserList HAS users
