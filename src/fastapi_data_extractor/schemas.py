@@ -18,5 +18,11 @@ class UserPublicSchema(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class UserList(BaseModel):
-    users: list[UserPublicSchema] # Composição: UserList HAS users
+    users: list[UserPublicSchema]  # Composição: UserList HAS users
+
+
+class Token(BaseModel):
+    token_type: str
+    access_token: str
