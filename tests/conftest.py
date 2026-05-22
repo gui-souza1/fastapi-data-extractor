@@ -12,10 +12,12 @@ from sqlalchemy.pool import StaticPool
 from fastapi_data_extractor.app import app
 from fastapi_data_extractor.database import get_session
 from fastapi_data_extractor.models import User, table_registry
+from fastapi_data_extractor.security import get_password_hash
 
 load_dotenv(Path(__file__).resolve().parent.parent / 'src/fastapi_data_extractor/.env')
 
 
+# fixtures: mecanismo do pytest para preparar contexto reutilizável para testes
 @pytest.fixture
 def client(session):
     def get_session_override():
@@ -59,9 +61,25 @@ def mock_db_time():
 
 @pytest.fixture
 def user(session: Session):
-    user = User(username='teste', email='teste@gmail.com', password='123')
+    password = '123'
+    user = User(
+        username='teste',
+        email='teste@gmail.com',
+        password=get_password_hash(password),  # faz persisitir no BD a senha hash e não mais a senha limpa
+    )
+
     session.add(user)
     session.commit()
     session.refresh(user)
 
+    user.clean_password = password
+
     return user
+
+
+# Todo teste que precisarmos de um token podemos passar esse token pois ele foi gerado por essa fixture
+@pytest.fixture
+def token(client, user):
+    response = client.post('/token', data={'username': user.email, 'password': user.clean_password})
+
+    return response.json()['access_token']

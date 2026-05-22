@@ -105,3 +105,46 @@ Pasta onde vão estar versionados os nossos modelos de BD. Analogo aos "commits"
 - muda fixture client() em conftest.py para os testes serem feitos passando oficialmente pelo banco de dados
 - altera endpoints seguindo a novo lógica de conexão com o BD sqlite(consulta os dados relativos ao usuario no banco -> caso exista, retorna erro de conflito -> senão, realiza a transação)
 - remove schema UserDBSchema pois haviamos criado quando não tinhamos database.(O "BD" era a estrutura de dados de lista)
+
+## PR #4
+- **1)** Armazenamento seguro de senhas
+ - instalação da lib `pwdlib` usando algoritmo _argon2_ hash
+    ```
+    Package operations: 5 installs, 0 updates, 0 removals
+  - Installing pycparser (3.0)
+  - Installing cffi (2.0.0)
+  - Installing argon2-cffi-bindings (25.1.0)
+  - Installing argon2-cffi (25.1.0)
+  - Installing pwdlib (0.3.0)
+    ```
+ - função de criptografar: get_password_hash()
+ - função de verificar: verify_password()
+ 
+- **2)** Autenticação
+``` mermaid
+sequenceDiagram
+    participant Cliente
+    participant Servidor
+
+    Cliente->>Servidor: Envia credenciais (e-mail e senha) via formulário OAuth2
+    Servidor-->>Cliente: Verifica as credenciais
+
+    alt Credenciais válidas
+        Servidor->>Cliente: Envia token JWT
+    else Credenciais inválidas
+        Servidor->>Cliente: Envio de credenciais erradas
+        Servidor-->>Cliente: Retorna um erro!
+    end
+```
+
+    - criação do endpoint '/token' para retorno do token temporário de permanência na aplicação para o cliente ('datetime.timedelta`)
+    - criação **schema de token** e **schema de credenciais**. FastAPI conta com um forms oauth nativo chamado `OAuth2PassWordRequestForm`
+    - retorno de erro caso função que valida e-mail e senha retone False para o Hash armazenado. Validação feita ao injetar `Session` com `Depends`
+    - instalação da lib `pyjwt` para geração de JWT
+- **3)** Autorização
+    - O cliente precisa especificar o token no cabeçalho do JWT (Barrer token)
+    - instalação da lib `tzdata` para lidarmos com o timezone(fuso-horário 0[padrão: UTC])
+    - Alterar endpoints PUT e DELETE para garantir que o cliente tem permissões apenas do seu escopo
+- **4)** tests and fixtures
+    - Criação do módulo `test_security.py`
+    - Altera fixture para salvar a senha encriptada

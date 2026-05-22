@@ -16,5 +16,6 @@ class User:  # User: Objeto python que representa uma tabela no BD (modelado par
     password: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(init=False, server_default=func.now())
 
+
 # lvalue: copiamos os atributos do nosso BD(mepeado); rvalue: criamos as restrições
 # Mapped: Precismos usar pois em username,por exemplo, python trata o tipo como string e o banco como varchar.
